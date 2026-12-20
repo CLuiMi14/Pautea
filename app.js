@@ -143,10 +143,11 @@ function bkBanner(){
  if(!S.notes.length||days<7)return'';
  return`<div class="warn">⚠️ ${S.lastBackup?'Hace '+days+' días sin respaldo.':'Aún no haces respaldo.'} <button onclick="exportBackup()">Respaldar ahora</button></div>`}
 if(window.CL_MANT)window.CL_MANT.backup=()=>exportBackup();
-function exportBackup(){
+async function exportBackup(){
  const blob=new Blob([JSON.stringify({app:'pautea',v:1,at:new Date().toISOString(),data:S})],{type:'application/json'});
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pautea-respaldo-'+today+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
- S.lastBackup=Date.now();save();toast('Respaldo guardado ✔')}
+ const r=await CLGuardar.guardar(blob,'pautea-respaldo-'+today+'.json',{titulo:'Respaldo Pautea'});
+ if(r==='cancelado'){toast(CLGuardar.mensaje(r));return}
+ S.lastBackup=Date.now();save();toast(CLGuardar.mensaje(r))}
 function cleanBackup(o){
  const d=o&&o.app==='pautea'&&o.data;if(!d||!Array.isArray(d.types)||!Array.isArray(d.meets)||!Array.isArray(d.notes))throw new Error('Archivo no válido');
  const str=(v,n=2000)=>String(v??'').slice(0,n);
