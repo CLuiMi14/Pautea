@@ -104,7 +104,7 @@ function tog(id){const n=S.notes.find(x=>x.id===id);n.done=!n.done;save();render
 function setV(){
  let h=`<div class="mh" style="margin-top:0">Tipos de anotación</div><div class="tlist">${S.types.map((t,i)=>`<div class="li"><div>${tag(t.id)} ${t.f?'<span class="muted">pide fecha y responsable</span>':''}</div><div style="display:flex;gap:4px"><button onclick="mv(${i},-1)">▲</button><button onclick="mv(${i},1)">▼</button><button onclick="sheet('type','${t.id}')">✎</button></div></div>`).join('')}</div><div class="chips"><button onclick="sheet('type','')">＋ Agregar tipo</button></div>`;
  h+=`<div class="mh">Banco de asistentes</div><div class="chips">${S.people.map((p,i)=>`<button onclick="sheet('person',${i})">${esc(p)} ✎</button>`).join('')}<button onclick="sheet('person',-1)">＋ Agregar</button></div>`;
- h+=`<div class="mh">Respaldo</div><div class="chips"><button onclick="exportBackup()">💾 Guardar respaldo</button><button onclick="$('#file').click()">📂 Importar respaldo</button><button onclick="sheet('export')">➡ Texto para Semáforo</button></div><p class="muted">Último respaldo: ${S.lastBackup?new Date(S.lastBackup).toLocaleDateString('es-CL'):'nunca'}. Todo queda guardado en tu equipo y funciona sin internet.</p>`;
+ h+=`<div class="mh">Respaldo</div><div class="chips"><button onclick="exportBackup()">💾 Guardar respaldo</button><button onclick="$('#file').click()">📂 Importar respaldo</button><button onclick="sheet('export')">➡ Texto para Semáforo</button></div><p class="muted">Último respaldo: ${S.lastBackup?new Date(S.lastBackup).toLocaleDateString('es-CL'):'nunca'}. Todo queda guardado en tu equipo y funciona sin internet.</p><div id="clm-host"></div>`;
  return h;
 }
 function mv(i,d){const j=i+d;if(j<0||j>=S.types.length)return;[S.types[i],S.types[j]]=[S.types[j],S.types[i]];save();render()}
@@ -142,6 +142,7 @@ function bkBanner(){
  const last=S.lastBackup||S.created||Date.now();const days=Math.floor((Date.now()-last)/864e5);
  if(!S.notes.length||days<7)return'';
  return`<div class="warn">⚠️ ${S.lastBackup?'Hace '+days+' días sin respaldo.':'Aún no haces respaldo.'} <button onclick="exportBackup()">Respaldar ahora</button></div>`}
+if(window.CL_MANT)window.CL_MANT.backup=()=>exportBackup();
 function exportBackup(){
  const blob=new Blob([JSON.stringify({app:'pautea',v:1,at:new Date().toISOString(),data:S})],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pautea-respaldo-'+today+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
