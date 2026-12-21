@@ -41,7 +41,7 @@ function render(){
 const go=k=>{ui.tab=k;render()};
 function recV(){
  const m=M(S.cur);const tp=T(ui.type);
- let h=`<div class="meet" onclick="ui.metaOpen=!ui.metaOpen;render()"><div style="display:flex;justify-content:space-between"><b>${esc(m.name||'Reunión sin título')} ✎</b><span>${ui.metaOpen?'▴':'▾'}</span></div>${fmt(m.date)} · ${m.att.length} asistente${m.att.length==1?'':'s'}</div>`;
+ let h=`<div class="rec2"><div class="colL"><div class="meet" onclick="ui.metaOpen=!ui.metaOpen;render()"><div style="display:flex;justify-content:space-between"><b>${esc(m.name||'Reunión sin título')} ✎</b><span>${ui.metaOpen?'▴':'▾'}</span></div>${fmt(m.date)} · ${m.att.length} asistente${m.att.length==1?'':'s'}</div>`;
  if(ui.metaOpen){
   h+=`<div class="meetbody"><label>Nombre</label><input id="mn" value="${esc(m.name)}" placeholder="Reunión sin título" oninput="M(S.cur).name=this.value;save()">
   <label>Fecha de la reunión</label><input id="md" type="date" value="${m.date}" onchange="M(S.cur).date=this.value;save();render()">
@@ -54,10 +54,10 @@ function recV(){
  h+=`<div class="card new">${tag(ui.type)}<textarea id="dx" rows="6" placeholder="Escribe aquí…" oninput="ui.draft.x=this.value">${esc(ui.draft.x)}</textarea>`;
  if(tp.f)h+=`<div class="row"><div><input id="dd" type="date" value="${ui.draft.d}" onchange="ui.draft.d=this.value;render()" title="Fecha comprometida"></div><div><input id="dr" list="pp" placeholder="👤 Responsable" value="${esc(ui.draft.r)}" oninput="ui.draft.r=this.value"><datalist id="pp">${allPeople().map(p=>`<option value="${esc(p)}">`).join('')}</datalist></div></div>
   <div class="chips"><button onclick="qd(0)">Hoy</button><button onclick="qd(1)">Mañana</button><button onclick="qd(7)">+1 sem</button></div><div class="muted">Fecha comprometida (no la de la reunión)</div>`;
- h+=`</div>`;
+ h+=`</div></div><div class="colR">`;
  const list=S.notes.filter(n=>n.m===S.cur).slice().reverse();
- h+=`<div class="sec" onclick="ui.savedOpen=!ui.savedOpen;render()">Ya guardados (${list.length}) ${ui.savedOpen?'▾':'▸'}</div>`;
- if(ui.savedOpen)h+=list.map(n=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start">${tag(n.t)}<button onclick="sheet('note','${n.id}')">✎ Editar</button></div><div>${esc(n.x)}</div>${n.d||n.r?`<div class="muted">${n.r?'👤 '+esc(n.r):''} ${n.d?'· 📅 '+fmt(n.d):''}</div>`:''}</div>`).join('')||'<div class="muted">Aún nada guardado.</div>';
+ h+=`<div class="sec" onclick="ui.savedOpen=!ui.savedOpen;render()">Ya guardados (${list.length}) <span class="arr">${ui.savedOpen?'▾':'▸'}</span></div>`;
+ h+=`<div class="saved ${ui.savedOpen?'':'shut'}">`+(list.map(n=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:flex-start">${tag(n.t)}<button onclick="sheet('note','${n.id}')">✎ Editar</button></div><div>${esc(n.x)}</div>${n.d||n.r?`<div class="muted">${n.r?'👤 '+esc(n.r):''} ${n.d?'· 📅 '+fmt(n.d):''}</div>`:''}</div>`).join('')||'<div class="muted">Aún nada guardado.</div>')+`</div></div></div>`;
  return h;
 }
 const allPeople=()=>[...new Set([...S.people,...M(S.cur).att])];
