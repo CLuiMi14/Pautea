@@ -1,4 +1,4 @@
-const VER='pautea-v9';
+const VER='pautea-v10';
 const FILES=['./','index.html','app.js','guardar.js','mantenimiento.js','actualizacion.js','luilab-firma.js','mant-config.js','styles.css','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','icon-maskable-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VER).then(c=>Promise.all(FILES.map(f=>c.add(f).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('pautea-')&&k!==VER).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
