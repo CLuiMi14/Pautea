@@ -14,7 +14,7 @@ const AVISO0='De no haber comentarios u observaciones dentro de 72 horas desde l
 const mkMeet=()=>({id:uid(),name:'',date:today,att:[],org:'',place:(S&&S.acta&&S.acta.place)||PLACE0,prevT:'',prevD:'',nextD:'',nextT:'',obs:''});
 function seed(){
  const m=mkMeet();
- return{types:[{id:'nota',n:'Nota',c:0,f:false,k:'nota'},{id:'acuerdo',n:'Acuerdo',c:1,f:false,k:'acuerdo'},{id:'compromiso',n:'Compromiso',c:2,f:true,k:'tarea'},{id:'tarea',n:'Tarea',c:3,f:true,k:'tarea'},{id:'duda',n:'Duda',c:4,f:false,k:'duda'},{id:'decision',n:'Decisión',c:5,f:false,k:'acuerdo'}],
+ return{types:[{id:'nota',n:'Nota',c:0,f:false,k:'nota'},{id:'acuerdo',n:'Acuerdo',c:1,f:false,k:'acuerdo'},{id:'compromiso',n:'Compromiso',c:2,f:true,k:'tarea'},{id:'tarea',n:'Tarea',c:3,f:true,k:'tarea'},{id:'duda',n:'Duda',c:4,f:false,k:'duda'}],
  people:[],meets:[m],notes:[],cur:m.id,created:Date.now(),lastBackup:0,orgs:[],places:[PLACE0],phr:[],acta:{firmas:false,aviso:true,avisoTxt:AVISO0,place:PLACE0}};
 }
 try{S=JSON.parse(localStorage.getItem('pautea_v1'))}catch(e){}
@@ -22,6 +22,8 @@ if(!S||!S.types||!S.meets||!S.meets.length||!S.notes)S=seed();
 if(!S.meets.some(m=>m.id===S.cur))S.cur=S.meets[0].id;
 S.orgs=Array.isArray(S.orgs)?S.orgs:[];S.places=Array.isArray(S.places)&&S.places.length?S.places:[PLACE0];S.phr=Array.isArray(S.phr)?S.phr:[];
 S.acta=Object.assign({firmas:false,aviso:true,avisoTxt:AVISO0,place:S.places[0]},S.acta||{});
+if(S.types.some(t=>t.id==='decision'&&t.n==='Decisión')&&S.types.some(t=>t.id==='acuerdo')){S.notes.forEach(n=>{if(n.t==='decision')n.t='acuerdo'});S.types=S.types.filter(t=>t.id!=='decision')}
+S.phr.forEach(p=>{p.ts=(p.ts||[]).filter(v=>v!=='decision')});
 S.types.forEach(t=>{if(!t.k)t.k=KDEF[t.id]||(t.f?'tarea':'nota')});
 S.meets.forEach(m=>{if(m.place===undefined)m.place=S.acta.place;['org','prevT','prevD','nextD','nextT','obs'].forEach(k=>{if(typeof m[k]!=='string')m[k]=''})});
 const save=()=>{try{localStorage.setItem('pautea_v1',JSON.stringify(S))}catch(e){}};
@@ -65,7 +67,7 @@ function recV(){
   <label>Observaciones (máx. 300 caracteres)</label><textarea id="mob" rows="3" maxlength="300" oninput="M(S.cur).obs=this.value;save()">${esc(m.obs)}</textarea>
   <div class="chips"><button onclick="newMeet()">＋ Nueva reunión</button><button onclick="sheet('pick')">Cambiar de reunión</button></div></div>`;
  }
- h+=`<div class="chips">${S.types.map(t=>`<span class="chip"><button class="${t.id===ui.type?'on':''}" onclick="ui.type='${t.id}';render()">${esc(t.n)} <span class="ed" onclick="event.stopPropagation();sheet('type','${t.id}')">✎</span></button></span>`).join('')}</div>`;
+ h+=`<div class="tgrid">${S.types.map(t=>`<button class="${t.id===ui.type?'on':''}" onclick="ui.type='${t.id}';render()">${esc(t.n)}</button>`).join('')}</div>`;
  h+=phrV();
  h+=`<div class="card new">${tag(ui.type)}<textarea id="dx" rows="6" placeholder="Escribe aquí…" oninput="ui.draft.x=this.value;cur(this)" onkeyup="cur(this)" onclick="cur(this)" onselect="cur(this)">${esc(ui.draft.x)}</textarea>`;
  if(tp.f)h+=`<div class="row"><div><input id="dd" type="date" value="${ui.draft.d}" onchange="ui.draft.d=this.value;render()" title="Fecha comprometida"></div><div><input id="dr" list="pp" placeholder="👤 Responsable" value="${esc(ui.draft.r)}" oninput="ui.draft.r=this.value"><datalist id="pp">${allPeople().map(p=>`<option value="${esc(p)}">`).join('')}</datalist></div></div>
@@ -135,10 +137,11 @@ function hora24(el){const d=el.value.replace(/\D/g,'').slice(0,4);el.value=d.len
 const phrApplies=()=>S.phr.map((p,i)=>({p,i})).filter(o=>!o.p.ts.length||o.p.ts.includes(ui.type)).sort((a,b)=>(b.p.u||0)-(a.p.u||0)||a.i-b.i).map(o=>o.p);
 function phrV(){
  const l=phrApplies();
- return`<div class="muted" style="margin-top:6px">Frases para <b>${esc(T(ui.type).n)}</b></div><div class="phr" id="phr">${l.map(p=>`<button class="pc" onmousedown="event.preventDefault()" onclick="usePhr('${p.id}')">${esc(p.x)}</button>`).join('')}<button class="pm" onmousedown="event.preventDefault()" onclick="sheet('phr')" style="display:none">＋ Frases</button></div>`}
+ if(!l.length)return'';
+ return`<div class="phr" id="phr">${l.map(p=>`<button class="pc" onmousedown="event.preventDefault()" onclick="usePhr('${p.id}')">${esc(p.x)}</button>`).join('')}<button class="pm" onmousedown="event.preventDefault()" onclick="sheet('phr')" style="display:none">＋ Frases</button></div>`}
 function fitPhr(){
  const c=$('#phr');if(!c)return;const ch=[...c.querySelectorAll('.pc')],mo=c.querySelector('.pm');if(!mo)return;
- if(!ch.length){mo.style.display='';mo.textContent='＋ Agregar frases';return}
+ if(!ch.length)return;
  mo.style.display='none';
  const tops=[...new Set(ch.map(b=>b.offsetTop))].sort((a,b)=>a-b);
  if(tops.length<=2)return;
@@ -161,7 +164,7 @@ function addSug(j){const w=sugPhr()[j];if(!w)return;S.phr.push({id:uid(),x:w,ts:
 function sugBox(){const sg=sugPhr();return sg.length?`<div class="muted">Sugeridas, por lo que más repites:</div><div class="chips">${sg.map((w,j)=>`<button onclick="addSug(${j})">＋ ${esc(w)}</button>`).join('')}</div>`:''}
 function phrMoreSheet(){
  const l=phrApplies();
- return`<h3>Frases para ${esc(T(ui.type).n)}</h3><div class="chips">${l.map(p=>`<button class="pc" onclick="usePhr('${p.id}')">${esc(p.x)}</button>`).join('')||'<span class="muted">Aún no hay frases para este tipo.</span>'}</div>${sugBox()}<div class="row" style="margin-top:10px"><button style="height:48px" onclick="ui.sheet=null;go('set')">Editar frases</button><button class="ok" style="height:48px" onclick="closeSheet()">Cerrar</button></div>`}
+ return`<h3>Frases para ${esc(T(ui.type).n)}</h3><div class="chips">${l.map(p=>`<button class="pc" onclick="usePhr('${p.id}')">${esc(p.x)}</button>`).join('')||'<span class="muted">Aún no hay frases para este tipo.</span>'}</div><div class="row" style="margin-top:10px"><button style="height:48px" onclick="ui.sheet=null;go('set')">Editar frases</button><button class="ok" style="height:48px" onclick="closeSheet()">Cerrar</button></div>`}
 function phraseSheet(i){
  const p=i>=0?S.phr[i]:null,e=ui.tmp||(ui.tmp={x:p?p.x:'',ts:p?[...p.ts]:[]});
  return`<h3>${p?'Editar frase':'Nueva frase'}</h3><label>Frase (máx. 80 caracteres)</label><input id="px" maxlength="80" value="${esc(e.x)}" oninput="ui.tmp.x=this.value"><label>Se muestra en</label><div class="chips"><button class="${e.ts.length?'':'on'}" onclick="ui.tmp.ts=[];render()">Todos los tipos</button>${S.types.map(t=>`<button class="${e.ts.includes(t.id)?'on':''}" onclick="tgT('${t.id}')">${esc(t.n)}</button>`).join('')}</div><div class="row" style="margin-top:12px"><button style="height:48px;color:#b3261e;${p?'':'display:none'}" onclick="S.phr.splice(${i},1);save();closeSheet()">Borrar</button><button class="ok" style="height:48px" onclick="savePhrase(${i})">Aceptar</button></div>`}

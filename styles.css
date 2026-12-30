@@ -76,3 +76,8 @@ label{display:block;margin-top:8px;font-weight:bold}
 button:disabled{opacity:.45;cursor:default}
 label.sel{display:flex;align-items:center;gap:8px;margin:0}
 label.sel input{width:26px;height:26px}
+
+.tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0}
+.tgrid button{height:40px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phr{gap:5px;margin:2px 0 6px}
+.pc,.pm{padding:3px 10px;min-height:34px;line-height:1.1}
